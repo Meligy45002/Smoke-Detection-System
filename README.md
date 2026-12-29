@@ -1,69 +1,56 @@
-🔥 Smoke Detection System Using Machine Learning
-📌 Overview
+# Smoke Detection System
 
-This project implements a machine learning-based smoke detection system that predicts fire alarms using real-world sensor data. The system analyzes environmental readings from multiple sensors to determine whether a fire alarm should be triggered, enabling early detection and enhanced safety monitoring.
+**Predicting fire-alarm activation from IoT sensor readings with classical machine learning.**
 
-🎯 Project Objectives
+[Project page](https://meligy45002.github.io/Smoke-Detection-System/) · [Notebook](smoke_detection.ipynb)
 
-Predict fire alarms based on sensor readings
+This project explores a real-world sensor dataset (temperature, humidity, TVOC, eCO₂, PM2.5, etc.) to predict whether a fire alarm should trigger — covering exploratory analysis, feature selection and a comparison of four classifiers.
 
-Identify the most important features affecting fire detection
+> **Read the caveat first.** The notebook reports near-perfect scores (99.05%–100% test accuracy, ROC-AUC 1.00 for Logistic Regression). Those numbers are almost certainly **inflated by data leakage**: Recursive Feature Elimination is fitted on the scaled full dataset *before* the train/test split, so the selected features have already seen the test rows. Treat the scores as a demonstration of the workflow, not as validated performance.
 
-Compare the performance of different machine learning models
+---
 
-Improve model efficiency through feature selection and preprocessing
+## Notebook workflow
 
-📊 Dataset
+1. **Load data** — downloads the [Kaggle Smoke Detection Dataset](https://www.kaggle.com/datasets/deepcontractor/smoke-detection-dataset) (`smoke_detection_iot.csv`) with `kagglehub`. The notebook contains a hard-coded Windows path from the author's machine; replace it with the path returned by `kagglehub.dataset_download(...)`.
+2. **EDA & preprocessing** — class distribution, correlations, missing-value checks and `StandardScaler`.
+3. **Feature selection** — Random Forest feature importance, then Recursive Feature Elimination (RFE) to keep a smaller subset (exported as `data/features_selected_rfe.csv` in the original run — not committed).
+4. **Model comparison** — Logistic Regression, Decision Tree, Random Forest and SVM evaluated with accuracy, classification reports, confusion matrices and ROC curves.
 
-Type: Sensor-based dataset
+## Reported results (notebook outputs)
 
-Description: Contains environmental readings from multiple sensors
+| Model | Train accuracy | Test accuracy | ROC-AUC |
+| --- | --- | --- | --- |
+| Logistic Regression | 99.07% | 99.05% | 1.00 |
+| Decision Tree | 100.00% | 99.98% | 1.00 |
+| Random Forest | 100.00% | 100.00% | 1.00 |
+| SVM | 99.96% | 99.99% | 1.00 |
 
-Target Variable: Fire Alarm (Binary Classification: 0 = No Fire, 1 = Fire)
+*As printed by the notebook on ~62,630 test rows. See the leakage caveat above.*
 
-⚙️ Features Implemented
-🔹 Data Preprocessing
+## How to run
 
-Handled missing values
+```bash
+pip install -r requirements.txt
+jupyter notebook smoke_detection.ipynb
+```
 
-Applied StandardScaler for feature scaling
+If your Kaggle credentials are not configured, install `kagglehub` and run `kagglehub.login()` first (or download the CSV manually from Kaggle and point the `read_csv` call at it).
 
-Cleaned and prepared data for modeling
+## Suggested next steps
 
-🔹 Exploratory Data Analysis (EDA)
+- Split the data **before** scaling and feature selection (put RFE inside a scikit-learn `Pipeline`).
+- Evaluate with stratified cross-validation and report precision/recall for the fire class (false alarms and missed fires have very different costs).
+- Check for duplicate or near-duplicate rows and time-based leakage if the data is recorded sequentially.
 
-Analyzed feature distributions
+## Tech stack
 
-Identified correlations between variables
+`Python` · `pandas` · `NumPy` · `Matplotlib` · `Seaborn` · `scikit-learn` · `kagglehub` · Jupyter
 
-Visualized key patterns in the dataset
-
-🔹 Feature Selection
-
-Random Forest Feature Importance
-
-Recursive Feature Elimination (RFE)
-
-Reduced dimensionality and improved model efficiency
-
-🔹 Machine Learning Models
-
-Random Forest Classifier
-
-Additional classifiers for comparison
-
-🔹 Model Evaluation
-
-Train/Test split for generalization
-
-Metrics used: Accuracy, Precision, Recall, F1 Score
-
-🛠️ Tech Stack
-
-Programming Language: Python
-
-Libraries: Pandas, NumPy, Scikit-learn, Matplotlib, Seaborn
-
-👨‍💻 Author
+## Author
 
 Ahmed Mohamed Ezzat
+
+## License
+
+[MIT](LICENSE)
